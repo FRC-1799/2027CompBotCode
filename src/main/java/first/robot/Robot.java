@@ -14,7 +14,7 @@ import first.robot.mechanisms.ExampleMechanism;
 
 public class Robot extends OpModeRobot {
   public final CommandSwerveDrivetrain swerveDriveTrain = TunerConstants.createDrivetrain();
-  final CommandGamepad gameController =
+  public final CommandGamepad gameController =
       new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT);
 
   public Robot() {}

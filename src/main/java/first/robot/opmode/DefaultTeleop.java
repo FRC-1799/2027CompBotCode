@@ -2,30 +2,28 @@
 // Open Source Software; you can modify and/or share it under the terms of
 // the WPILib BSD license file in the root directory of this project.
 
-package first.robot;
+package first.robot.opmode;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import first.robot.Robot;
+import first.robot.TelemetryLogger;
 import first.robot.mechanisms.swerve.TunerConstants;
-import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
-import org.wpilib.command3.sysid.SysIdRoutine;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Teleop;
-import org.wpilib.telemetry.Telemetry;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
 
 import static org.wpilib.units.Units.*;
 
 @Teleop
-public class ExampleTeleop implements OpMode {
+public class DefaultTeleop implements OpMode {
 
-  private TelemetryLogger logger;
 
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
   private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
-
+  private TelemetryLogger logger = new TelemetryLogger(MaxSpeed);
 
   private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
           .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
@@ -35,7 +33,7 @@ public class ExampleTeleop implements OpMode {
   private final SwerveRequest.RobotCentric forwardStraight = new SwerveRequest.RobotCentric()
           .withDriveRequestType(SwerveModule.DriveRequestType.OpenLoopVoltage);
 
-  public ExampleTeleop(Robot robot) {
+  public DefaultTeleop(Robot robot) {
     var swerveDriveTrain = robot.swerveDriveTrain;
     var joystick = robot.gameController;
 
