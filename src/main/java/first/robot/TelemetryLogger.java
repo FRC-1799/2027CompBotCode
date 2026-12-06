@@ -6,10 +6,7 @@ import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.telemetry.Telemetry;
 
 public class TelemetryLogger { // Renamed to avoid colliding with org.wpilib.telemetry.Telemetry
-    private final double maxSpeed;
-
-    public TelemetryLogger(double maxSpeed) {
-        this.maxSpeed = maxSpeed;
+    public TelemetryLogger() {
         SignalLogger.start();
     }
 

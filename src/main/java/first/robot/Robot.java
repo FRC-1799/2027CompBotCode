@@ -4,8 +4,10 @@
 
 package first.robot;
 
+import com.ctre.phoenix6.swerve.SwerveRequest;
 import first.robot.mechanisms.swerve.CommandSwerveDrivetrain;
 import first.robot.mechanisms.swerve.TunerConstants;
+import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
@@ -17,6 +19,8 @@ import org.wpilib.networktables.StructPublisher;
 import org.wpilib.smartdashboard.Field2d;
 
 public class Robot extends OpModeRobot {
+  private TelemetryLogger logger = new TelemetryLogger();
+
   public final CommandSwerveDrivetrain swerveDriveTrain = TunerConstants.createDrivetrain();
   public final CommandGamepad gameController =
       new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT);
@@ -29,12 +33,15 @@ public class Robot extends OpModeRobot {
 
   public Robot() {
 
+    swerveDriveTrain.registerTelemetry(swerveDriveState -> logger.telemeterize(swerveDriveState));
+
   }
 
   @Override
   public void robotPeriodic() {
+    super.robotPeriodic();
     Scheduler.getDefault().run();
 
-    posePublisher.set(swerveDriveTrain.getState().Pose);
+    //posePublisher.set(swerveDriveTrain.getState().Pose);
   }
 }

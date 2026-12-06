@@ -8,6 +8,7 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import first.robot.RobotPreferences;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.sysid.SysIdRoutine;
@@ -38,6 +39,8 @@ import java.util.function.Supplier;
  * https://v6.docs.ctr-electronics.com/en/stable/docs/tuner/tuner-swerve/index.html
  */
 public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrain implements Mechanism {
+    private RobotPreferences config = RobotPreferences.getInstance();
+
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
@@ -231,7 +234,9 @@ public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrai
      * @return Command to run
      */
     public Command applyRequest(Supplier<SwerveRequest> request) {
-        return runRepeatedly(() -> this.setControl(request.get())).named("Apply Request");
+        return runRepeatedly(() -> this.setControl(request.get()))
+                .withPriority(Command.LOWEST_PRIORITY)
+                .named("Swerve Request");
     }
 
     /**
@@ -301,6 +306,8 @@ public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrai
     }
 
     private void startSimThread() {
+        this.resetPose(config.simInitialRobotPose().toPose2d());
+
         m_lastSimTime = Utils.getCurrentTimeSeconds();
 
         /* Run simulation at a faster rate so PID gains behave more reasonably */

@@ -9,6 +9,7 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import first.robot.Robot;
 import first.robot.TelemetryLogger;
 import first.robot.mechanisms.swerve.TunerConstants;
+import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.RobotModeTriggers;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.opmode.OpMode;
@@ -19,15 +20,14 @@ import static org.wpilib.units.Units.*;
 
 @Teleop
 public class DefaultTeleop implements OpMode {
-
-
   private double MaxSpeed = 1.0 * TunerConstants.kSpeedAt12Volts.in(MetersPerSecond); // kSpeedAt12Volts desired top speed
   private double MaxAngularRate = RotationsPerSecond.of(0.75).in(RadiansPerSecond); // 3/4 of a rotation per second max angular velocity
-  private TelemetryLogger logger = new TelemetryLogger(MaxSpeed);
 
   private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
-          .withDeadband(MaxSpeed * 0.1).withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
+          .withDeadband(MaxSpeed * 0.1)
+          .withRotationalDeadband(MaxAngularRate * 0.1) // Add a 10% deadband
           .withDriveRequestType(SwerveModule.DriveRequestType.OpenLoopVoltage);
+
   private final SwerveRequest.SwerveDriveBrake brake = new SwerveRequest.SwerveDriveBrake();
   private final SwerveRequest.PointWheelsAt point = new SwerveRequest.PointWheelsAt();
   private final SwerveRequest.RobotCentric forwardStraight = new SwerveRequest.RobotCentric()
@@ -41,12 +41,20 @@ public class DefaultTeleop implements OpMode {
     // and Y is defined as to the left according to WPILib convention.
     swerveDriveTrain.setDefaultCommand(
             // Drivetrain will execute this command periodically
-            swerveDriveTrain.applyRequest(() ->
-                    drive.withVelocityX(-joystick.getLeftY() * MaxSpeed) // Drive forward with negative Y (forward)
-                            .withVelocityY(-joystick.getLeftX() * MaxSpeed) // Drive left with negative X (left)
-                            .withRotationalRate(-joystick.getRightX() * MaxAngularRate) // Drive counterclockwise with negative X (left)
+            swerveDriveTrain.applyRequest(() -> {
+                      var x = -joystick.getLeftX();
+                      var y = -joystick.getLeftY();
+                      var r = -joystick.getRightX();
+
+                      return drive.withVelocityX(y * MaxSpeed) // Drive forward with negative Y (forward)
+                              .withVelocityY(x * MaxSpeed) // Drive left with negative X (left)
+                              .withRotationalRate(r * MaxAngularRate); // Drive counterclockwise with negative X (left)
+                    }
             )
+
     );
+
+    Scheduler.getDefault().schedule(swerveDriveTrain.getDefaultCommand());
 
     // Idle while the robot is disabled. This ensures the configured
     // neutral mode is applied to the drive motors while disabled.
@@ -79,8 +87,6 @@ public class DefaultTeleop implements OpMode {
             swerveDriveTrain.run(coroutine -> swerveDriveTrain.seedFieldCentric())
                     .named("Seed Field Centric")
     );
-
-    swerveDriveTrain.registerTelemetry(swerveDriveState -> logger.telemeterize(swerveDriveState));
   }
 
 }
