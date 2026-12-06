@@ -11,16 +11,30 @@ import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
 import first.robot.constants.DriverConstants;
 import first.robot.mechanisms.ExampleMechanism;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StructPublisher;
+import org.wpilib.smartdashboard.Field2d;
 
 public class Robot extends OpModeRobot {
   public final CommandSwerveDrivetrain swerveDriveTrain = TunerConstants.createDrivetrain();
   public final CommandGamepad gameController =
       new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT);
 
-  public Robot() {}
+  private final Field2d m_field = new Field2d();
+
+  private final StructPublisher<Pose2d> posePublisher = NetworkTableInstance.getDefault()
+          .getStructTopic("Field/RobotPose", Pose2d.struct)
+          .publish();
+
+  public Robot() {
+
+  }
 
   @Override
   public void robotPeriodic() {
     Scheduler.getDefault().run();
+
+    posePublisher.set(swerveDriveTrain.getState().Pose);
   }
 }
