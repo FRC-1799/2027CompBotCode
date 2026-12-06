@@ -11,6 +11,11 @@ java {
 
 def ROBOT_MAIN_CLASS = "first.Main"
 
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
 // Define my targets (SystemCore) and artifacts (deployable files)
 // This is added by GradleRIO's backing project DeployUtils.
 deploy {
