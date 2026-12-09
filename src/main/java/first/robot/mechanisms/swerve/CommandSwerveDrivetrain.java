@@ -1,13 +1,20 @@
 package first.robot.mechanisms.swerve;
-
-import choreo.Choreo.TrajectoryLogger;
-import choreo.commands3.AutoFactory;
-import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
+import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.path.PathConstraints;
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
+import com.pathplanner.lib.util.DriveFeedforwards;
+import com.pathplanner.lib.config.PIDConstants;
+import com.pathplanner.lib.config.RobotConfig;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import first.robot.Robot;
+import first.robot.RobotLogging;
 import first.robot.RobotPreferences;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
@@ -22,8 +29,10 @@ import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
+import org.wpilib.math.util.Units;
 import org.wpilib.system.Notifier;
 import org.wpilib.system.RobotController;
+import org.wpilib.system.Timer;
 
 import static org.wpilib.units.Units.*;
 
@@ -39,7 +48,12 @@ import java.util.function.Supplier;
  * https://v6.docs.ctr-electronics.com/en/stable/docs/tuner/tuner-swerve/index.html
  */
 public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrain implements Mechanism {
+    public final RobotLogging _logger = RobotLogging.getInstance();
     private RobotPreferences config = RobotPreferences.getInstance();
+    private ManualPathfinder pathfinder;
+
+    private final SwerveRequest.ApplyRobotVelocity velocityRequest = new SwerveRequest.ApplyRobotVelocity()
+            .withDriveRequestType(SwerveModule.DriveRequestType.Velocity); // Use closed-loop velocity control for path following
 
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
@@ -122,6 +136,18 @@ public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrai
         )
     );
 
+    private void InitPathPlanner() {
+        try {
+            pathfinder = new ManualPathfinder();
+        } catch(Exception e) {
+            _logger.LogMessage("Failed to load path planner config", e);
+        }
+    }
+
+    public void followPath(ChassisVelocities chassisVelocities) {
+        setControl(velocityRequest.withVelocity(chassisVelocities));
+    }
+
     /* The SysId routine to test */
     private SysIdRoutine m_sysIdRoutineToApply = m_sysIdRoutineTranslation;
 
@@ -201,31 +227,6 @@ public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrai
         }
     }
 
-    /**
-     * Creates a new auto factory for this drivetrain.
-     *
-     * @return AutoFactory for this drivetrain
-     */
-    public AutoFactory createAutoFactory() {
-        return createAutoFactory((sample, isStart) -> {});
-    }
-
-    /**
-     * Creates a new auto factory for this drivetrain with the given
-     * trajectory logger.
-     *
-     * @param trajLogger Logger for the trajectory
-     * @return AutoFactory for this drivetrain
-     */
-    public AutoFactory createAutoFactory(TrajectoryLogger<SwerveSample> trajLogger) {
-        return new AutoFactory(
-            () -> getState().Pose,
-            this::resetPose,
-            this::followPath,
-            true,
-            this
-        );
-    }
 
     /**
      * Returns a command that applies the specified control request to this swerve drivetrain.
@@ -237,29 +238,6 @@ public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrai
         return runRepeatedly(() -> this.setControl(request.get()))
                 .withPriority(Command.LOWEST_PRIORITY)
                 .named("Swerve Request");
-    }
-
-    /**
-     * Follows the given field-centric path sample with PID.
-     *
-     * @param sample Sample along the path to follow
-     */
-    public void followPath(SwerveSample sample) {
-        m_pathThetaController.enableContinuousInput(-Math.PI, Math.PI);
-
-        var pose = getState().Pose;
-
-        var targetSpeeds = new ChassisVelocities(
-                sample.vx + m_pathXController.calculate(pose.getX(), sample.x),
-                sample.vy + m_pathYController.calculate(pose.getY(), sample.y),
-                sample.omega + m_pathThetaController.calculate(pose.getRotation().getRadians(), sample.heading)
-        );
-
-        setControl(
-            m_pathApplyFieldSpeeds.withVelocity(targetSpeeds)
-                .withWheelForceFeedforwardsX(sample.moduleForcesX())
-                .withWheelForceFeedforwardsY(sample.moduleForcesY())
-        );
     }
 
     /**

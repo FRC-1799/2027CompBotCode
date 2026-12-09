@@ -4,22 +4,23 @@
 
 package first.robot;
 
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import first.robot.mechanisms.swerve.CommandSwerveDrivetrain;
 import first.robot.mechanisms.swerve.TunerConstants;
-import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
 import first.robot.constants.DriverConstants;
-import first.robot.mechanisms.ExampleMechanism;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.networktables.StructPublisher;
 import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.system.DataLogManager;
 
 public class Robot extends OpModeRobot {
-  private TelemetryLogger logger = new TelemetryLogger();
+  private static Robot _instance;
+
+  private final TelemetryLogger _telemetry = new TelemetryLogger();
+  public final RobotLogging _logger = RobotLogging.getInstance();
 
   public final CommandSwerveDrivetrain swerveDriveTrain = TunerConstants.createDrivetrain();
   public final CommandGamepad gameController =
@@ -32,9 +33,10 @@ public class Robot extends OpModeRobot {
           .publish();
 
   public Robot() {
+    _instance = this;
+    DataLogManager.start();
 
-    swerveDriveTrain.registerTelemetry(swerveDriveState -> logger.telemeterize(swerveDriveState));
-
+    swerveDriveTrain.registerTelemetry(swerveDriveState -> _telemetry.telemeterize(swerveDriveState));
   }
 
   @Override
@@ -43,5 +45,9 @@ public class Robot extends OpModeRobot {
     Scheduler.getDefault().run();
 
     //posePublisher.set(swerveDriveTrain.getState().Pose);
+  }
+
+  public static Robot getInstance() {
+    return _instance;
   }
 }
