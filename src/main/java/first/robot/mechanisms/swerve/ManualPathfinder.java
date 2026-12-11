@@ -1,5 +1,6 @@
 package first.robot.mechanisms.swerve;
 
+import com.pathplanner.lib.config.ModuleConfig;
 import com.pathplanner.lib.config.PIDConstants;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPHolonomicDriveController;
@@ -9,9 +10,11 @@ import com.pathplanner.lib.path.PathPlannerPath;
 import com.pathplanner.lib.pathfinding.Pathfinding;
 import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
 import com.pathplanner.lib.trajectory.PathPlannerTrajectoryState;
+import first.robot.mechanisms.swerve.RobotConfigConstants;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.system.DCMotor;
 import org.wpilib.system.Timer;
 import org.wpilib.util.Pair;
 
@@ -25,25 +28,22 @@ import java.util.List;
  */
 public class ManualPathfinder {
     private final PPHolonomicDriveController controller;
-    private final RobotConfig robotConfig;
-    private final PathConstraints constraints;
+    private final RobotConfig robotConfig = RobotConfigConstants.ROBOT_CONFIG;
+    private final PathConstraints constraints = RobotConfigConstants.PATH_CONSTRAINTS;
     private final Timer trajectoryTimer = new Timer();
     private final Timer obstacleUpdateTimer = new Timer();
 
     private PathPlannerTrajectory activeTrajectory = null;
     private GoalEndState goalEndState;
     private List<Pair<Translation2d, Translation2d>> lastObstacles = Collections.emptyList();
-
     // Throttle obstacle replanning to 10 Hz (0.1s) so AD* has time to finish solving
     private static final double REPLAN_INTERVAL_SECONDS = 0.10;
 
     public ManualPathfinder() throws Exception {
-        this.robotConfig = RobotConfig.fromGUISettings();
         this.controller = new PPHolonomicDriveController(
                 new PIDConstants(5.0, 0.0, 0.0),
                 new PIDConstants(5.0, 0.0, 0.0)
         );
-        this.constraints = new PathConstraints(3.0, 4.0, Math.toRadians(540), Math.toRadians(720));
 
         Pathfinding.ensureInitialized();
         obstacleUpdateTimer.start();

@@ -9,9 +9,7 @@ import static org.wpilib.units.Units.Degrees;
 
 public class RobotPreferences {
 
-    private static RobotPreferences instance = null;
     public static final String simInitialRobotPose = "Simulation/Initial Position";
-
 
     private RobotPreferences() {
 
@@ -22,15 +20,16 @@ public class RobotPreferences {
 
     }
 
+    private static final class Holder {
+        static final RobotPreferences INSTANCE = new RobotPreferences();
+    }
+
     /**
      * Call this to get an instance of the preferences
      *
      */
     public static RobotPreferences getInstance() {
-        if (instance == null) {
-            instance = new RobotPreferences();
-        }
-        return instance;
+        return Holder.INSTANCE;
     }
 
 

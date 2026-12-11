@@ -9,11 +9,7 @@ import first.robot.mechanisms.swerve.TunerConstants;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandGamepad;
 import org.wpilib.framework.OpModeRobot;
-import first.robot.constants.DriverConstants;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.networktables.NetworkTableInstance;
-import org.wpilib.networktables.StructPublisher;
-import org.wpilib.smartdashboard.Field2d;
+import first.robot.constants.RobotConstants;
 import org.wpilib.system.DataLogManager;
 
 public class Robot extends OpModeRobot {
@@ -24,13 +20,7 @@ public class Robot extends OpModeRobot {
 
   public final CommandSwerveDrivetrain swerveDriveTrain = TunerConstants.createDrivetrain();
   public final CommandGamepad gameController =
-      new CommandGamepad(DriverConstants.DRIVER_CONTROLLER_PORT);
-
-  private final Field2d m_field = new Field2d();
-
-  private final StructPublisher<Pose2d> posePublisher = NetworkTableInstance.getDefault()
-          .getStructTopic("Field/RobotPose", Pose2d.struct)
-          .publish();
+      new CommandGamepad(RobotConstants.DriverConstants.DRIVER_CONTROLLER_PORT);
 
   public Robot() {
     _instance = this;
@@ -43,8 +33,6 @@ public class Robot extends OpModeRobot {
   public void robotPeriodic() {
     super.robotPeriodic();
     Scheduler.getDefault().run();
-
-    //posePublisher.set(swerveDriveTrain.getState().Pose);
   }
 
   public static Robot getInstance() {
