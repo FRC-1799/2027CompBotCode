@@ -36,3 +36,8 @@ pluginManagement {
 
 Properties props = System.getProperties();
 props.setProperty("org.gradle.internal.native.headers.unresolved.dependencies.ignore", "true");
+includeBuild('pathplanner/pathplannerlib') {
+    dependencySubstitution {
+        // Prevents Gradle from hijacking the dependency so it resolves from mavenLocal() instead
+    }
+}

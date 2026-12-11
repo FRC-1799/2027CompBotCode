@@ -40,12 +40,13 @@ public final class RobotConfigConstants {
     }
 
     private static PathConstraints createPathConstraints() {
-        return new PathConstraints(
+        var pathConstraints = new PathConstraints(
                 PathPlannerMaxVelocity.in(MetersPerSecond),
                 PathPlannerMaxAcceleration.in(MetersPerSecondPerSecond),
                 PathPlannerMaxAngularVelocity.in(RadiansPerSecond),
                 PathPlannerMaxAngularAcceleration.in(RadiansPerSecondPerSecond)
         );
+        return pathConstraints;
     }
 
     private RobotConfigConstants() {}

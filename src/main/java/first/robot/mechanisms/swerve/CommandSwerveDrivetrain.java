@@ -5,15 +5,6 @@ import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import com.pathplanner.lib.auto.AutoBuilder;
-import com.pathplanner.lib.path.PathConstraints;
-import com.pathplanner.lib.path.PathPlannerPath;
-import com.pathplanner.lib.trajectory.PathPlannerTrajectory;
-import com.pathplanner.lib.util.DriveFeedforwards;
-import com.pathplanner.lib.config.PIDConstants;
-import com.pathplanner.lib.config.RobotConfig;
-import com.pathplanner.lib.controllers.PPHolonomicDriveController;
-import first.robot.Robot;
 import first.robot.RobotLogging;
 import first.robot.RobotPreferences;
 import org.wpilib.command3.Command;
@@ -25,17 +16,19 @@ import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
-import org.wpilib.math.util.Units;
 import org.wpilib.system.Notifier;
 import org.wpilib.system.RobotController;
-import org.wpilib.system.Timer;
+import org.wpilib.util.Pair;
 
 import static org.wpilib.units.Units.*;
 
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
 
@@ -50,10 +43,8 @@ import java.util.function.Supplier;
 public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrain implements Mechanism {
     public final RobotLogging _logger = RobotLogging.getInstance();
     private RobotPreferences config = RobotPreferences.getInstance();
-    private ManualPathfinder pathfinder;
-
-    private final SwerveRequest.ApplyRobotVelocity velocityRequest = new SwerveRequest.ApplyRobotVelocity()
-            .withDriveRequestType(SwerveModule.DriveRequestType.Velocity); // Use closed-loop velocity control for path following
+    public ManualPathfinder Pathfinder;
+    public List<Pair<Translation2d, Translation2d>> LiveObstacles = Collections.emptyList();
 
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
@@ -138,14 +129,10 @@ public class CommandSwerveDrivetrain extends TunerConstants.TunerSwerveDrivetrai
 
     private void InitPathPlanner() {
         try {
-            pathfinder = new ManualPathfinder();
+            Pathfinder = new ManualPathfinder();
         } catch(Exception e) {
             _logger.LogMessage("Failed to load path planner config", e);
         }
-    }
-
-    public void followPath(ChassisVelocities chassisVelocities) {
-        setControl(velocityRequest.withVelocity(chassisVelocities));
     }
 
     /* The SysId routine to test */

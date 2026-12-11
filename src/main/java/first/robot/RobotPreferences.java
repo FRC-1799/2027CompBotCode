@@ -1,5 +1,6 @@
 package first.robot;
 
+import first.robot.constants.FieldConstants2026;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation3d;
 import org.wpilib.math.geometry.Translation3d;
@@ -14,7 +15,7 @@ public class RobotPreferences {
     private RobotPreferences() {
 
         registerPose3dPreference(simInitialRobotPose, new Pose3d(
-                new Translation3d(1.0, 4.0, 0.0),
+                new Translation3d(FieldConstants2026.outpost.getX(), FieldConstants2026.outpost.getY(), 0.0),
                 new Rotation3d(0.0, 0.0, 0.0)
         ));
 

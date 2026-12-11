@@ -60,12 +60,30 @@ wpi.java.runSimWithDebugJni = false
 // Set this to true to enable desktop support.
 def includeDesktopSupport = true
 
+//
+// This is so the pathplannerlib can build and deploy to localMaven
+//
+gradle.projectsEvaluated {
+    def pathplannerDir = file('pathplanner/pathplannerlib')
+    def gradlew = System.getProperty('os.name').toLowerCase().contains('windows')
+            ? new File(pathplannerDir, 'gradlew.bat').absolutePath
+            : new File(pathplannerDir, 'gradlew').absolutePath
+
+    def result = providers.exec {
+        workingDir = pathplannerDir
+        commandLine(gradlew, 'publishJavaPublicationToMavenLocal')
+    }.result.get()
+
+    result.assertNormalExitValue()
+}
+
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Also defines JUnit 5.
 dependencies {
     annotationProcessor wpi.java.deps.wpilibAnnotations()
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
+    implementation 'com.pathplanner.lib:PathplannerLib-java:0.0.0'
 
     systemcoreDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.systemcore)
     systemcoreDebug wpi.java.vendor.jniDebug(wpi.platforms.systemcore)
